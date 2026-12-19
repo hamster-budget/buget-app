@@ -25,3 +25,4 @@ node_modules/
 *.keystore
 keystore.properties
 *.log
+/.idea/

@@ -7,10 +7,13 @@ mod merchant;
 use crate::types::{LocalDateTime, ReviewReason, SourceKind};
 use eligibility::PaymentKind;
 
+pub(crate) use datetime::to_naive;
+
 /// 이보다 긴 알림은 결제 알림으로 보지 않는다. 제목과 본문을 합친 글자 수다.
 pub const MAX_INPUT_CHARS: usize = 2000;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// 앱이 받은 알림 하나.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct RawNotification {
     pub source_kind: SourceKind,
     pub source_issuer: Option<String>,

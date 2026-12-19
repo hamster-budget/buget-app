@@ -46,7 +46,14 @@ pub(super) fn find_occurred_at(text: &str, posted_at: &LocalDateTime) -> LocalDa
     posted_at.clone()
 }
 
-fn to_naive(year: i32, month: i32, day: i32, hour: i32, minute: i32) -> Option<NaiveDateTime> {
+/// 달력에 없는 날짜나 시각이면 `None`.
+pub(crate) fn to_naive(
+    year: i32,
+    month: i32,
+    day: i32,
+    hour: i32,
+    minute: i32,
+) -> Option<NaiveDateTime> {
     NaiveDate::from_ymd_opt(year, u32::try_from(month).ok()?, u32::try_from(day).ok()?)?
         .and_hms_opt(u32::try_from(hour).ok()?, u32::try_from(minute).ok()?, 0)
 }

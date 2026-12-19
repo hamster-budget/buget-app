@@ -1,3 +1,5 @@
+use super::datetime::DATETIME;
+use super::issuer::{CARD_SUFFIX, WORDS};
 use super::{MAX_INPUT_CHARS, RawNotification};
 use crate::types::SourceKind;
 use regex::Regex;
@@ -13,21 +15,22 @@ static ISSUER: LazyLock<Regex> = LazyLock::new(|| {
     .expect("고정된 정규식")
 });
 
-/// 카드사가 보낸 문자는 `[Web발신]` 바로 뒤가 카드사 이름이나 "[일시불.승인(1234)]" 같은 승인 표기로 시작한다.
+/// 카드사가 보낸 문자인지 본문으로 판단한다. 다음 중 하나다.
+/// - `[Web발신]` 바로 뒤가 카드사 이름이나 "[일시불.승인(1234)]" 같은 승인 표기로 시작한다.
+/// - `[Web발신]` 뒤 30자 안에 "삼성법인1234"처럼 카드사와 카드 번호가 붙어 나온다. 이름으로 시작하는 문자가 있다.
+///
 /// "[롯데온]"처럼 카드사와 이름이 겹치는 가게의 결제 안내는 카드 알림과 중복되므로 받지 않는다.
 static CARD_SMS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        "\\[Web발신\\]\\s*\\[?(?:[^\\s\\]]*(?:카드|체크|일시불|승인)\
-         |(?:신한|삼성|현대|KB|국민|롯데|우리|하나|NH|농협|BC|비씨|카카오뱅크|토스|케이뱅크|씨티|IBK|기업|수협|새마을|신협|우체국)\
-         (?:[^가-힣]|국민|농협|비씨|기업|은행|뱅크|금고|신용|법인|해외|승인|취소))",
-    )
+    Regex::new(&format!(
+        r"\[Web발신\]\s*\[?(?:[^\s\]]*(?:카드|체크|일시불|승인)|(?:KEB)?(?:{WORDS})(?:{CARD_SUFFIX}))|\[Web발신\](?s:.{{0,30}}?)(?:{WORDS})[가-힣A-Za-z]{{0,6}}\(?\d[\d*]{{3}}"
+    ))
     .expect("고정된 정규식")
 });
 
 /// "청구", "취소"만으로 거르지 않는다. "청구약국" 같은 가맹점의 결제를 버리게 된다.
 static NOT_PAYMENT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        "\\(광고\\)|\\[광고\\]|거절|명세서|인증\\s*번호|(?:결제|출금)\\s*예정|(?:결제|이용)\\s*대금|결제일\\s*안내|결제하실\
+        "\\(광고\\)|\\[광고\\]|거절|명세서|입금|이체|송금|인증\\s*번호|(?:결제|출금)\\s*예정|(?:결제|이용)\\s*대금|결제일\\s*안내|결제하실\
          |청구\\s*(?:금액|대금|서|예정|내역|안내)|한도\\s*초과|잔액\\s*부족\
          |(?:승인|결제|사용|이용)(?:이|에)?\\s*(?:불가|실패|정지)\
          |(?:승인|결제)가?\\s*되지\\s*않(?:았|습)",
@@ -44,6 +47,8 @@ const APPROVED: [&str; 6] = ["승인", "결제", "사용", "일시불", "할부"
 pub(super) enum PaymentKind {
     Approved,
     Cancelled,
+    /// "승인" 같은 낱말은 없지만 카드사 표기와 결제 일시가 있다. 금액까지 있어야 결제로 본다.
+    Assumed,
 }
 
 /// 결제 알림이 아니면 `None`.
@@ -60,6 +65,9 @@ pub(super) fn payment_kind(n: &RawNotification) -> Option<PaymentKind> {
         Some(PaymentKind::Cancelled)
     } else if APPROVED.into_iter().any(has) {
         Some(PaymentKind::Approved)
+    } else if CARD_SMS.is_match(&n.text) && DATETIME.is_match(&n.text) {
+        // KB국민카드 문자에는 "승인" 같은 낱말이 없다.
+        Some(PaymentKind::Assumed)
     } else {
         None
     }

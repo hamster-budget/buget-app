@@ -1,5 +1,8 @@
 mod amount;
+mod datetime;
 mod eligibility;
+mod issuer;
+mod merchant;
 
 use crate::types::{LocalDateTime, ReviewReason, SourceKind};
 use eligibility::PaymentKind;
@@ -48,9 +51,12 @@ pub fn parse_notification(n: &RawNotification) -> ParseOutcome {
     let Some(kind) = eligibility::payment_kind(n) else {
         return ParseOutcome::NotPayment;
     };
-    let merchant = None;
-    let occurred_at = n.posted_at.clone();
-    let issuer = n.source_issuer.clone();
+    let merchant = merchant::find_merchant(&n.text);
+    let occurred_at = datetime::find_occurred_at(&n.text, &n.posted_at);
+    let issuer = n
+        .source_issuer
+        .clone()
+        .or_else(|| issuer::detect_issuer(&n.title, &n.text));
     match amount::find_amount(&format!("{}\n{}", n.title, n.text)) {
         Ok(amount) => {
             let payment = ParsedPayment {
@@ -60,10 +66,11 @@ pub fn parse_notification(n: &RawNotification) -> ParseOutcome {
                 issuer,
             };
             match kind {
-                PaymentKind::Approved => ParseOutcome::Approved { payment },
+                PaymentKind::Approved | PaymentKind::Assumed => ParseOutcome::Approved { payment },
                 PaymentKind::Cancelled => ParseOutcome::Cancelled { payment },
             }
         }
+        Err(_) if matches!(kind, PaymentKind::Assumed) => ParseOutcome::NotPayment,
         Err(reason) => ParseOutcome::NeedsReview {
             reason,
             amount: None,
@@ -384,5 +391,190 @@ mod tests {
                 parse_notification(&sms("15990000", &format!("[Web발신]\n{text} 5,000원 사용")));
             assert_eq!(approved_amount(&o), Some(5_000), "{text}");
         }
+    }
+
+    #[test]
+    fn year_boundary_uses_previous_year() {
+        let mut n = sms(
+            "신한카드",
+            "[Web발신]\n신한카드(1234)승인 홍*동 9,000원(일시불)12/31 23:59 편의점",
+        );
+        n.posted_at = LocalDateTime {
+            date: LocalDate {
+                year: 2027,
+                month: 1,
+                day: 1,
+            },
+            hour: 0,
+            minute: 1,
+        };
+        let ParseOutcome::Approved { payment } = parse_notification(&n) else {
+            panic!()
+        };
+        assert_eq!(
+            payment.occurred_at,
+            LocalDateTime {
+                date: LocalDate {
+                    year: 2026,
+                    month: 12,
+                    day: 31
+                },
+                hour: 23,
+                minute: 59
+            }
+        );
+    }
+    #[test]
+    fn implausible_text_date_falls_back_to_posted_at() {
+        // 12/10에 온 알림에 3/1이 적혀 있다.
+        let n = sms(
+            "신한카드",
+            "[Web발신]\n신한카드(1234)승인 홍*동 9,000원 03/01 10:00 편의점",
+        );
+        let ParseOutcome::Approved { payment } = parse_notification(&n) else {
+            panic!()
+        };
+        assert_eq!(payment.occurred_at, n.posted_at);
+    }
+    #[test]
+    fn cue_words_inside_merchant_name_are_kept() {
+        let n = sms(
+            "신한카드",
+            "[Web발신]\n신한카드(1234)승인 홍*동 90,000원(일시불)12/10 10:00 체크인호텔",
+        );
+        let ParseOutcome::Approved { payment } = parse_notification(&n) else {
+            panic!()
+        };
+        assert_eq!(payment.merchant.as_deref(), Some("체크인호텔"));
+    }
+    #[test]
+    fn issuer_is_taken_from_start_of_text_not_from_merchant() {
+        let n = sms(
+            "15881600",
+            "[Web발신]\n우리(1234)승인\n홍*동님\n5,000원 일시불\n12/10 10:00\n신한은행ATM",
+        );
+        let ParseOutcome::Approved { payment } = parse_notification(&n) else {
+            panic!()
+        };
+        assert_eq!(payment.issuer.as_deref(), Some("우리카드"));
+        // 카드사 단어는 카드사로 판정한 그 자리 하나만 지운다.
+        assert_eq!(payment.merchant.as_deref(), Some("신한은행ATM"));
+    }
+
+    fn merchant_of(o: &ParseOutcome) -> Option<&str> {
+        match o {
+            ParseOutcome::Approved { payment } | ParseOutcome::Cancelled { payment } => {
+                payment.merchant.as_deref()
+            }
+            ParseOutcome::NeedsReview { merchant, .. } => merchant.as_deref(),
+            ParseOutcome::NotPayment => None,
+        }
+    }
+
+    #[test]
+    fn foreign_amounts_are_not_read_as_won_or_merchant() {
+        for (text, merchant) in [
+            (
+                "신한체크해외승인 홍*동(****) 12/05 13:23 12,205 엔 (JP)LAWSON ENT",
+                "LAWSON ENT",
+            ),
+            (
+                "신한카드 해외승인 홍*동님 01/08 23:21 VND 46,000.00 CNPHUQUOC-SHOP",
+                "CNPHUQUOC-SHOP",
+            ),
+            (
+                "신한카드(1234)해외승인 홍*동 4.48달러 (US) 03/03 18:20 WWW.AMAZON",
+                "WWW.AMAZON",
+            ),
+            (
+                "신한카드 1*2*\n홍*동님\n10/16 04:39\nJPY\n3,500\nDONKI 승인",
+                "DONKI",
+            ),
+        ] {
+            let o = web(text);
+            assert!(
+                matches!(
+                    o,
+                    ParseOutcome::NeedsReview {
+                        reason: ReviewReason::ForeignCurrency,
+                        amount: None,
+                        ..
+                    }
+                ),
+                "{text}"
+            );
+            assert_eq!(merchant_of(&o), Some(merchant), "{text}");
+        }
+    }
+    #[test]
+    fn deposits_transfers_and_notices_are_not_payments() {
+        for text in [
+            "토스뱅크 입금 50,000원 홍*동 03/05 20:15 잔액 100,000원",
+            "카카오뱅크 이체 승인 홍*동 30,000원 03/04 07:50",
+            // 승인 같은 낱말도 금액도 없는 카드사 안내
+            "KB국민카드 홍*동님 03/25 09:30 포인트리 5,000점 적립",
+        ] {
+            assert_eq!(web(text), ParseOutcome::NotPayment, "{text}");
+        }
+    }
+    #[test]
+    fn labelled_merchant_wins_over_sentences() {
+        let mut n = sms(
+            "현대카드",
+            "현대카드 결제 안내\n홍*동님, 결제하신 내역을 안내드립니다.\n\n카드: 현대카드 M(1*2*)\n일시: 12/10 18:00\n금액: 41,000원\n가맹점: 스타벅스코리아\n\n결제 취소는 가맹점에 문의하세요",
+        );
+        n.source_kind = SourceKind::Messenger;
+        let o = parse_notification(&n);
+        assert_eq!(approved_amount(&o), Some(41_000));
+        assert_eq!(merchant_of(&o), Some("스타벅스코리아"));
+    }
+    #[test]
+    fn merchant_is_cleaned_of_dates_particles_and_separators() {
+        for (text, merchant) in [
+            (
+                "[현대카드] 홍*동님 12/22 KCP - 쿠팡 사용 4,930원 취소처리되었습니다",
+                "KCP - 쿠팡",
+            ),
+            ("신한카드 승인 9,000원 18:30 편의점", "편의점"),
+            (
+                "스타벅스 강남점에서 5,600원 결제되었습니다.",
+                "스타벅스 강남점",
+            ),
+            ("5,600원 결제 · 스타벅스 강남점", "스타벅스 강남점"),
+            ("신한카드 승인 9,000원 12/10 18:30:05 편의점", "편의점"),
+            // 카드 상품 이름
+            (
+                "현대카드 ZERO 승인\n홍*동\n5,000원 일시불\n12/10 18:00\nCU",
+                "CU",
+            ),
+        ] {
+            let mut n = sms("결제 알림", text);
+            n.source_kind = SourceKind::CardApp;
+            assert_eq!(
+                merchant_of(&parse_notification(&n)),
+                Some(merchant),
+                "{text}"
+            );
+        }
+    }
+    #[test]
+    fn issuer_word_inside_merchant_is_not_the_issuer() {
+        let mut n = sms("결제 알림", "5,600원 결제 | 하나로마트 양재점");
+        n.source_kind = SourceKind::CardApp;
+        let ParseOutcome::Approved { payment } = parse_notification(&n) else {
+            panic!()
+        };
+        assert_eq!(
+            (payment.issuer, payment.merchant.as_deref()),
+            (None, Some("하나로마트 양재점"))
+        );
+    }
+    #[test]
+    fn long_merchant_is_cut_without_trailing_space() {
+        let o = web(&format!(
+            "신한카드 승인 9,000원 가맹점: {} 나",
+            "가".repeat(39)
+        ));
+        assert_eq!(merchant_of(&o), Some("가".repeat(39).as_str()));
     }
 }

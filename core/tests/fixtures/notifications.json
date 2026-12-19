@@ -1,0 +1,631 @@
+[
+  {
+    "name": "shinhan_sms_approve",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "신한카드",
+    "text": "[Web발신]\n신한카드(1234)승인 홍*동 41,000원(일시불)12/10 18:00 (주)우아한형제들 누적1,234,567원",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "approved",
+      "amount": 41000,
+      "merchant": "(주)우아한형제들",
+      "occurred_at": "2026-12-10T18:00",
+      "issuer": "신한카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "samsung_sms_multiline",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "삼성카드",
+    "text": "[Web발신]\n삼성1234승인 홍*동\n5,500원 일시불\n12/10 08:12 스타벅스코리아\n누적1,239,500원",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "approved",
+      "amount": 5500,
+      "merchant": "스타벅스코리아",
+      "occurred_at": "2026-12-10T08:12",
+      "issuer": "삼성카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "kb_check_balance",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "KB국민카드",
+    "text": "[Web발신]\nKB국민체크(1*2*)\n홍*동님\n12/10 12:30\n8,000원\n김밥천국 사용\n잔액 352,000원",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "approved",
+      "amount": 8000,
+      "merchant": "김밥천국",
+      "occurred_at": "2026-12-10T12:30",
+      "issuer": "KB국민카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "hyundai_cancel",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "현대카드",
+    "text": "[Web발신]\n현대카드 M 승인취소\n홍*동\n41,000원 일시불\n12/10 19:05\n우아한형제들",
+    "posted_at": "2026-12-10T19:06",
+    "expect": {
+      "outcome": "cancelled",
+      "amount": 41000,
+      "merchant": "우아한형제들",
+      "occurred_at": "2026-12-10T19:05",
+      "issuer": "현대카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "lotte_installment",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "롯데카드",
+    "text": "[Web발신]\n롯데카드 승인 홍*동 1,200,000원 할부03개월 12/09 14:20 하이마트 누적2,400,000원",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "approved",
+      "amount": 1200000,
+      "merchant": "하이마트",
+      "occurred_at": "2026-12-09T14:20",
+      "issuer": "롯데카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "shinhan_foreign",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "신한카드",
+    "text": "[Web발신]\n신한카드(1234)해외승인 홍*동 USD 12.99 12/10 03:10 NETFLIX.COM",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "needs_review",
+      "amount": null,
+      "merchant": "NETFLIX.COM",
+      "occurred_at": "2026-12-10T03:10",
+      "issuer": "신한카드",
+      "reason": "ForeignCurrency"
+    }
+  },
+  {
+    "name": "shinhan_ad",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "신한카드",
+    "text": "(광고)[신한카드] 12월 무이자 할부 이벤트 최대 50,000원 캐시백",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "not_payment",
+      "amount": null,
+      "merchant": null,
+      "occurred_at": null,
+      "issuer": null,
+      "reason": null
+    }
+  },
+  {
+    "name": "samsung_declined",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "삼성카드",
+    "text": "[Web발신]\n삼성1234 승인거절 홍*동 41,000원 한도초과",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "not_payment",
+      "amount": null,
+      "merchant": null,
+      "occurred_at": null,
+      "issuer": null,
+      "reason": null
+    }
+  },
+  {
+    "name": "kakao_friend_chat",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "messenger",
+    "source_issuer": null,
+    "package": "com.kakao.talk",
+    "title": "김철수",
+    "text": "어제 치킨 20,000원 결제했어",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "not_payment",
+      "amount": null,
+      "merchant": null,
+      "occurred_at": null,
+      "issuer": null,
+      "reason": null
+    }
+  },
+  {
+    "name": "personal_sms",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "010-1234-5678",
+    "text": "어제 50,000원 결제 승인났어",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "not_payment",
+      "amount": null,
+      "merchant": null,
+      "occurred_at": null,
+      "issuer": null,
+      "reason": null
+    }
+  },
+  {
+    "name": "toss_push",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "card_app",
+    "source_issuer": "토스뱅크",
+    "package": "viva.republica.toss",
+    "title": "결제 알림",
+    "text": "5,000원 결제 | 스타벅스 강남점\n잔액 120,000원",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "approved",
+      "amount": 5000,
+      "merchant": "스타벅스 강남점",
+      "occurred_at": "2026-12-10T18:01",
+      "issuer": "토스뱅크",
+      "reason": null
+    }
+  },
+  {
+    "name": "woori_ambiguous",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "우리카드",
+    "text": "[Web발신]\n우리(1234)승인\n홍*동님\n41,000원 3,000원\n12/10 18:00\n테스트가맹점",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "needs_review",
+      "amount": null,
+      "merchant": "테스트가맹점",
+      "occurred_at": "2026-12-10T18:00",
+      "issuer": "우리카드",
+      "reason": "AmbiguousAmount"
+    }
+  },
+  {
+    "name": "samsung_alimtalk",
+    "estimated": true,
+    "source_url": null,
+    "source_kind": "messenger",
+    "source_issuer": null,
+    "package": "com.kakao.talk",
+    "title": "삼성카드",
+    "text": "삼성카드 승인 안내\n홍*동님\n승인금액 12,000원\n승인일시 12/10 13:00\n가맹점명 올리브영 강남",
+    "posted_at": "2026-12-10T18:01",
+    "expect": {
+      "outcome": "approved",
+      "amount": 12000,
+      "merchant": "올리브영 강남",
+      "occurred_at": "2026-12-10T13:00",
+      "issuer": "삼성카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_hyundai_bracket",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15776200",
+    "text": "[Web발신]\n[현대카드]-승인\n홍길*님\n1,500원(일시불)\n마노핀익스프레스신림\n누적:354,220원",
+    "posted_at": "2026-04-06T12:00",
+    "expect": {
+      "outcome": "approved",
+      "amount": 1500,
+      "merchant": "마노핀익스프레스신림",
+      "occurred_at": "2026-04-06T12:00",
+      "issuer": "현대카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_hana_single_line",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "18001111",
+    "text": "[Web발신]\n하나(1*2*)홍*동님 04/06 15:26 씨유판교 일시불/3,500원/누적-4,645원",
+    "posted_at": "2026-04-06T15:27",
+    "expect": {
+      "outcome": "approved",
+      "amount": 3500,
+      "merchant": "씨유판교",
+      "occurred_at": "2026-04-06T15:26",
+      "issuer": "하나카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_kb_credit_no_cue_word",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "16449999",
+    "text": "[Web발신]\nKB국민카드 1*2*\n홍*동님\n03/25 09:30\n2,200원\n미니스톱판교점\n누적 97,440원",
+    "posted_at": "2026-03-25T09:31",
+    "expect": {
+      "outcome": "approved",
+      "amount": 2200,
+      "merchant": "미니스톱판교점",
+      "occurred_at": "2026-03-25T09:30",
+      "issuer": "KB국민카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_kb_debit_no_won",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15881788",
+    "text": "[Web발신]\n[KB]04/08 21:27\n123456**789\n주식회사개성\n체크카드출금\n13,000",
+    "posted_at": "2026-04-08T21:28",
+    "expect": {
+      "outcome": "approved",
+      "amount": 13000,
+      "merchant": "주식회사개성",
+      "occurred_at": "2026-04-08T21:27",
+      "issuer": "KB국민카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_samsung_family",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15888700",
+    "text": "[Web발신]\n삼성가족카드승인1234\n03/24 18:45\n10,000원\n일시불\n소문난우동",
+    "posted_at": "2026-03-24T18:46",
+    "expect": {
+      "outcome": "approved",
+      "amount": 10000,
+      "merchant": "소문난우동",
+      "occurred_at": "2026-03-24T18:45",
+      "issuer": "삼성카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_keb_hana_multiline",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "18001111",
+    "text": "[Web발신]\nKEB하나 홍길*님 1*2*\n일시불 30,000원\n(주)이니 03/23 09:58\n누적 2,368,397원",
+    "posted_at": "2026-03-23T09:59",
+    "expect": {
+      "outcome": "approved",
+      "amount": 30000,
+      "merchant": "(주)이니",
+      "occurred_at": "2026-03-23T09:58",
+      "issuer": "하나카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_citi_bc_check",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "씨티카드",
+    "text": "[체크.승인]\n22,000원\n씨티BC(1*2*)홍*동님\n01/23 12:34\n매일식당",
+    "posted_at": "2026-01-23T12:35",
+    "expect": {
+      "outcome": "approved",
+      "amount": 22000,
+      "merchant": "매일식당",
+      "occurred_at": "2026-01-23T12:34",
+      "issuer": "씨티",
+      "reason": null
+    },
+    "note": "원문에 [Web발신]이 없다. 보낸 사람을 '씨티카드'로 저장해 둔 경우로 가정했다. 번호만 보이면 결제 아님으로 버린다."
+  },
+  {
+    "name": "pub_nh_bc_dots",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15884000",
+    "text": "[Web발신]\n농협BC(1*2*)홍*동님.\n04/14 11:51.\n일시불81,400원.\n누적금액679,780원.\n버거킹 판교유스페",
+    "posted_at": "2026-04-14T11:52",
+    "expect": {
+      "outcome": "approved",
+      "amount": 81400,
+      "merchant": "버거킹 판교유스페",
+      "occurred_at": "2026-04-14T11:51",
+      "issuer": "NH농협카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_hyundai_english_merchant",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15776200",
+    "text": "[Web발신]\n[현대카드]-승인\n***님\n3,400원(일시불)\nSK플래닛판교마트\n누적:612,900원",
+    "posted_at": "2026-04-06T12:00",
+    "expect": {
+      "outcome": "approved",
+      "amount": 3400,
+      "merchant": "SK플래닛판교마트",
+      "occurred_at": "2026-04-06T12:00",
+      "issuer": "현대카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_kb_check_use",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15881788",
+    "text": "[Web발신]\nKB국민체크(1*2*)\n***님\n04/24 12:13\n20,000원\n효소원판교점 사용",
+    "posted_at": "2026-04-24T12:14",
+    "expect": {
+      "outcome": "approved",
+      "amount": 20000,
+      "merchant": "효소원판교점",
+      "occurred_at": "2026-04-24T12:13",
+      "issuer": "KB국민카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_samsung_corp_name_first",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15888700",
+    "text": "[Web발신]\n홍*동님\n삼성법인1234\n04/22 19:56\n찌개애감동\n16,000원\n일시불\n잔액\n4,968,160원",
+    "posted_at": "2026-04-22T19:57",
+    "expect": {
+      "outcome": "approved",
+      "amount": 16000,
+      "merchant": "찌개애감동",
+      "occurred_at": "2026-04-22T19:56",
+      "issuer": "삼성카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_keb_hana_single_line",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "18001111",
+    "text": "[Web발신]\nKEB하나  홍길*님 1*2* 일시불     10,000원 롯데쇼핑( 04/18 18:49",
+    "posted_at": "2026-04-18T18:50",
+    "expect": {
+      "outcome": "approved",
+      "amount": 10000,
+      "merchant": "롯데쇼핑",
+      "occurred_at": "2026-04-18T18:49",
+      "issuer": "하나카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_shinhan_single_line",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15447200",
+    "text": "[Web발신]\n신한카드승인 홍*동(1*2*) 04/27 21:31 (일시불)39,500원 (주)페어몬트 누적688,800원",
+    "posted_at": "2026-04-27T21:32",
+    "expect": {
+      "outcome": "approved",
+      "amount": 39500,
+      "merchant": "(주)페어몬트",
+      "occurred_at": "2026-04-27T21:31",
+      "issuer": "신한카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_kb_check_wide_space",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15881788",
+    "text": "[Web발신]\nKB국민체크(17)\n홍*동님\n04/30 22:34\n87,000원\n이꾸　정자점 사용",
+    "posted_at": "2026-04-30T22:35",
+    "expect": {
+      "outcome": "approved",
+      "amount": 87000,
+      "merchant": "이꾸 정자점",
+      "occurred_at": "2026-04-30T22:34",
+      "issuer": "KB국민카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_kb_debit_digit_merchant",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15881788",
+    "text": "[Web발신]\n[KB]05/08 21:44\n123456**789\n365PLUS정자\n체크카드출금\n2,400",
+    "posted_at": "2026-05-08T21:45",
+    "expect": {
+      "outcome": "approved",
+      "amount": 2400,
+      "merchant": "365PLUS정자",
+      "occurred_at": "2026-05-08T21:44",
+      "issuer": "KB국민카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_kb_debit_balance",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15881788",
+    "text": "[Web발신]\n[KB]05/17 12:33\n123456**789\n대성할인마트\n체크카드출금\n4,350\n잔액3,172,018",
+    "posted_at": "2026-05-17T12:34",
+    "expect": {
+      "outcome": "approved",
+      "amount": 4350,
+      "merchant": "대성할인마트",
+      "occurred_at": "2026-05-17T12:33",
+      "issuer": "KB국민카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_kb_cancel_unmasked_name",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "16449999",
+    "text": "[Web발신]\nKB*카드\n홍길동님\n05/29 20:52\n320,000원\n우리동물메디컬 취소\n누적 560,060원",
+    "posted_at": "2026-05-29T20:53",
+    "expect": {
+      "outcome": "cancelled",
+      "amount": 320000,
+      "merchant": "우리동물메디컬",
+      "occurred_at": "2026-05-29T20:52",
+      "issuer": "KB국민카드",
+      "reason": null
+    }
+  },
+  {
+    "name": "pub_kb_overseas_usd",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "16449999",
+    "text": "[Web발신]\nKB국민카드\n홍*동님\n10/16 04:39\n475.54(US$)\n미국   GOOGLE * 승인",
+    "posted_at": "2026-10-16T04:40",
+    "expect": {
+      "outcome": "needs_review",
+      "amount": null,
+      "merchant": "미국 GOOGLE",
+      "occurred_at": "2026-10-16T04:39",
+      "issuer": "KB국민카드",
+      "reason": "ForeignCurrency"
+    }
+  },
+  {
+    "name": "pub_shop_order_notice",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15771234",
+    "text": "[Web발신]\n[SSG.COM 주문완료]\n▶상품명:코카콜라 1.8L*12...\n▶결제금액:28,680원",
+    "posted_at": "2026-04-06T12:00",
+    "expect": {
+      "outcome": "not_payment",
+      "amount": null,
+      "merchant": null,
+      "occurred_at": null,
+      "issuer": null,
+      "reason": null
+    },
+    "note": "쇼핑몰 주문 안내다. 카드 알림과 중복되므로 기록하지 않는다."
+  },
+  {
+    "name": "pub_hyundai_won_sign",
+    "estimated": true,
+    "source_url": "https://raw.githubusercontent.com/kakao/credit-card-sms-parser/master/test/test_credit_card_sms_parser.rb",
+    "source_kind": "sms",
+    "source_issuer": null,
+    "package": "com.samsung.android.messaging",
+    "title": "15776200",
+    "text": "[Web발신]\n[현대카드]-승인\n홍길*님\n699,200원(일시불)\nBSP대한항공(￦)\n누적:844,350원",
+    "posted_at": "2026-04-06T12:00",
+    "expect": {
+      "outcome": "approved",
+      "amount": 699200,
+      "merchant": "BSP대한항공",
+      "occurred_at": "2026-04-06T12:00",
+      "issuer": "현대카드",
+      "reason": null
+    }
+  }
+]

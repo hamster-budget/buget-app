@@ -312,7 +312,7 @@ private fun Remaining(state: HomeUiState) {
 }
 
 /** "704,936원", "68,000원 초과"에서 숫자만 크게 두고 나머지는 작게 쓴다. */
-private fun amountWithSmallUnit(text: String) = buildAnnotatedString {
+internal fun amountWithSmallUnit(text: String) = buildAnnotatedString {
     val number = text.takeWhile { it.isDigit() || it == ',' }
     append(number)
     withStyle(SpanStyle(fontSize = 0.5.em, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)) {

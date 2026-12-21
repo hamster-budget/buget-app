@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "550885746487",
+    "project_id": "salary-ledger-cb4ea",
+    "storage_bucket": "salary-ledger-cb4ea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:550885746487:android:2b291da94ab0d5682a1cb2",
+        "android_client_info": {
+          "package_name": "app.salaryledger"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "550885746487-iammb64l4e9c2n44h7bhe86en01gvig8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.salaryledger",
+            "certificate_hash": "a5d25b93864862fe2dca288d5f13dabef1118ed9"
+          }
+        },
+        {
+          "client_id": "550885746487-2j5nivtoeac369v0eul887g1gu516pfe.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbk-SkE7FhDM8eiVu1pr9rk5yVHpbjQj8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "550885746487-2j5nivtoeac369v0eul887g1gu516pfe.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

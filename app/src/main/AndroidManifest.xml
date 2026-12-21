@@ -35,6 +35,19 @@
             android:name="androidx.profileinstaller.ProfileInstallReceiver"
             tools:ignore="MissingClass"
             tools:node="remove" />
+
+        <!-- Firebase 로그인 라이브러리가 끌어오는 공개 구성 요소다. 웹 로그인(GitHub 등), reCAPTCHA(전화번호 로그인),
+             예전 방식 Google 로그인의 철회 알림에 쓰인다. 이 앱은 Credential Manager로 받은 Google ID 토큰만 쓰므로 뺀다. -->
+        <activity
+            android:name="com.google.firebase.auth.internal.GenericIdpActivity"
+            tools:node="remove" />
+        <activity
+            android:name="com.google.firebase.auth.internal.RecaptchaActivity"
+            tools:node="remove" />
+        <service
+            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
     </application>
 
 </manifest>

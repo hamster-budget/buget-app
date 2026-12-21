@@ -4,6 +4,7 @@ import app.salaryledger.ui.format.formatWon
 import app.salaryledger.ui.home.CategoryRow
 import app.salaryledger.ui.home.FixedRow
 import app.salaryledger.ui.home.HomeUiState
+import app.salaryledger.ui.home.sharePercents
 import app.salaryledger.ui.theme.label
 
 // Task 13에서 HomeViewModel이 실제 값을 만들면 이 파일을 지운다.
@@ -20,10 +21,10 @@ private val fixedItems = listOf(
 /** ◀ ▶로 넘겨 보는 예시 화면. */
 val homeMocks: List<HomeUiState> = listOf(
     // 저축과 고정지출이 월급보다 많다.
-    mockHome("10/25 ~ 11/24", savings = 2_000_000, spent = listOf(Category.FOOD to 30_000L)),
+    mockHome("10.25 ~ 11.24", savings = 2_000_000, spent = listOf(Category.FOOD to 30_000L)),
     // 초과. 모든 카테고리 색을 볼 수 있다.
     mockHome(
-        "11/25 ~ 12/24",
+        "11.25 ~ 12.24",
         spent = listOf(
             Category.FOOD to 382_000L, Category.SHOPPING to 255_700L, Category.CAFE_SNACK to 130_550L,
             Category.HOBBY_LEISURE to 99_000L, Category.TRANSPORT to 88_580L, Category.CONVENIENCE_MART to 76_400L,
@@ -32,9 +33,19 @@ val homeMocks: List<HomeUiState> = listOf(
         ),
     ),
     // 목업과 같은 기본 화면.
-    mockHome("12/25 ~ 1/24"),
+    mockHome("12.25 ~ 1.24"),
     // 추가 수입, 확인 필요, 알림 권한 꺼짐.
-    mockHome("1/25 ~ 2/24", extraIncome = 1_000_000, extraToSavings = 700_000, needsReviewCount = 2, accessMissing = true),
+    mockHome(
+        "1.25 ~ 2.24",
+        extraIncome = 1_000_000,
+        extraToSavings = 700_000,
+        spent = listOf(
+            Category.FOOD to 248_300L, Category.SHOPPING to 189_000L, Category.HOBBY_LEISURE to 120_000L,
+            Category.CAFE_SNACK to 64_200L, Category.TRANSPORT to 52_750L, Category.CONVENIENCE_MART to 31_480L,
+        ),
+        needsReviewCount = 2,
+        accessMissing = true,
+    ),
 ).let { list ->
     list.mapIndexed { i, state -> state.copy(canGoPrev = i > 0, canGoNext = i < list.lastIndex) }
 }
@@ -64,14 +75,16 @@ private fun mockHome(
     val barTotal = if (over) spentTotal else spendable
     val segments = spent.map { (category, amount) -> BarSegment(category, amount.toDouble() / barTotal) }
     val (headline, headlineAmount) = when {
-        spendable <= 0 -> "쓸 수 있는 돈이 없습니다" to "0원"
+        spendable <= 0 -> "쓸 수 있는 돈이 없어요" to "0원"
         over -> "쓸 수 있는 돈을 넘겼어요" to "${formatWon(-remaining)} 초과"
         else -> "남은 돈" to formatWon(remaining)
     }
     val allocated = savingsTotal + fixedTotal + maxOf(spendable, 0)
     return HomeUiState(
         periodLabel = periodLabel,
-        incomeLine = if (extraIncome > 0) "이번 달 수입 ${formatWon(income)} (월급 + 연말 상여금)" else "이번 달 월급 ${formatWon(salary)}",
+        incomeLabel = if (extraIncome > 0) "이번 달 수입" else "이번 달 월급",
+        incomeText = formatWon(income),
+        incomeNote = if (extraIncome > 0) "월급 + 설 상여금" else null,
         savingsText = formatWon(savingsTotal),
         fixedText = formatWon(fixedTotal),
         spendableText = formatWon(spendable),
@@ -87,7 +100,9 @@ private fun mockHome(
         barDescription = "쓸 수 있는 돈 ${formatWon(spendable)} 중 " +
             spent.joinToString { (category, amount) -> "${category.label()} ${formatWon(amount)}" } +
             if (over) ", ${formatWon(-remaining)} 초과" else ", 남은 돈 ${formatWon(remaining)}",
-        categories = spent.map { (category, amount) -> CategoryRow(category, formatWon(amount)) },
+        categories = spent.zip(sharePercents(spent.map { it.second })) { (category, amount), percent ->
+            CategoryRow(category, formatWon(amount), "$percent%")
+        },
         fixedRows = fixedItems.map { (name, due, amount) -> FixedRow(name, name, due, due.endsWith("완료"), formatWon(amount)) },
         needsReviewCount = needsReviewCount,
         notificationAccessMissing = accessMissing,

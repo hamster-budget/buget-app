@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 암호화되지 않은 통신은 여전히 막는다. 안드로이드 에뮬레이터에서 개발 컴퓨터를 가리키는 10.0.2.2만 예외다. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

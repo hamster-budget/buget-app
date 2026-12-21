@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 디버그 빌드에서만 쓴다. 기기 테스트가 개발 컴퓨터의 Firebase 에뮬레이터에 접속할 수 있게 한다. -->
+    <application android:networkSecurityConfig="@xml/debug_network_security" />
+
+</manifest>

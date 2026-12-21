@@ -1,7 +1,7 @@
 package app.salaryledger.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import app.salaryledger.mock.Category
+import uniffi.ledger_core.Category
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

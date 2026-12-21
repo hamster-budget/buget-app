@@ -25,7 +25,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.salaryledger.mock.BarLayout
+import uniffi.ledger_core.BarLayout
 import app.salaryledger.ui.theme.color
 
 /** 바 위에 두는 여백. 넘겼을 때 "한도" 글자가 이 안에 들어가서, 상태가 달라도 바의 위치가 같다. */

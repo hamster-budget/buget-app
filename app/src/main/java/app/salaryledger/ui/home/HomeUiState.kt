@@ -1,7 +1,7 @@
 package app.salaryledger.ui.home
 
-import app.salaryledger.mock.BarLayout
-import app.salaryledger.mock.Category
+import uniffi.ledger_core.BarLayout
+import uniffi.ledger_core.Category
 
 /** [shareText]는 전체 지출 중 이 카테고리의 비율이다. 예: "43%" */
 data class CategoryRow(val category: Category, val amountText: String, val shareText: String)

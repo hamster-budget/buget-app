@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.salaryledger.R
-import app.salaryledger.mock.Category
+import uniffi.ledger_core.Category
 import app.salaryledger.mock.HOME_MOCK_START
 import app.salaryledger.mock.homeMocks
 import app.salaryledger.ui.theme.SalaryLedgerTheme

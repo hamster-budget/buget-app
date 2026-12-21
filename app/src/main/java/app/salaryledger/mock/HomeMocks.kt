@@ -6,6 +6,9 @@ import app.salaryledger.ui.home.FixedRow
 import app.salaryledger.ui.home.HomeUiState
 import app.salaryledger.ui.home.sharePercents
 import app.salaryledger.ui.theme.label
+import uniffi.ledger_core.BarLayout
+import uniffi.ledger_core.BarSegment
+import uniffi.ledger_core.Category
 
 // Task 13에서 HomeViewModel이 실제 값을 만들면 이 파일을 지운다.
 

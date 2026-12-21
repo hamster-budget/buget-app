@@ -3,7 +3,7 @@ package app.salaryledger.ui.theme
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
 import app.salaryledger.R
-import app.salaryledger.mock.Category
+import uniffi.ledger_core.Category
 
 fun Category.label(): String = when (this) {
     Category.FOOD -> "음식"

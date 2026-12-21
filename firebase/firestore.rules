@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function isAmount(v) {
+      return v is int && v >= 1 && v <= 999999999;
+    }
+    function isAmountOrZero(v) {
+      return v is int && v >= 0 && v <= 999999999;
+    }
+    function isDay(v) {
+      return v is int && v >= 1 && v <= 31;
+    }
+    function isText(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function isTextOrNull(v, max) {
+      return v == null || isText(v, max);
+    }
+    function isIntOrNull(v) {
+      return v == null || v is int;
+    }
+    function isDate(v) {
+      return v is string && v.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])');
+    }
+    function isCategory(v) {
+      return v in ['food', 'cafe_snack', 'convenience_mart', 'shopping', 'transport', 'subscription',
+                   'housing_telecom', 'hobby_leisure', 'beauty', 'health', 'etc', 'uncategorized'];
+    }
+    function hasExactly(d, keys) {
+      return d.keys().hasAll(keys) && d.keys().hasOnly(keys);
+    }
+
+    function validSettings(d) {
+      return d.keys().hasAll(['salary', 'payday', 'savings'])
+        && d.keys().hasOnly(['salary', 'payday', 'savings', 'createdAt'])
+        && isAmount(d.salary)
+        && isDay(d.payday)
+        && isAmountOrZero(d.savings)
+        && d.savings <= d.salary
+        && (!('createdAt' in d) || d.createdAt is timestamp);
+    }
+
+    function validFixedExpense(d) {
+      return hasExactly(d, ['name', 'amount', 'dayOfMonth', 'merchantKey', 'active'])
+        && isText(d.name, 40)
+        && isAmount(d.amount)
+        && isDay(d.dayOfMonth)
+        && isTextOrNull(d.merchantKey, 100)
+        && d.active is bool;
+    }
+
+    // 목록 안의 항목은 규칙에 반복문이 없어 하나씩 검사하지 못한다. 개수만 막는다.
+    function validPeriod(d, start) {
+      return hasExactly(d, ['start', 'end', 'salary', 'savings', 'fixedItems', 'extraIncomes'])
+        && isDate(d.start)
+        && d.start == start
+        && isDate(d.end)
+        && d.end >= d.start
+        && isAmount(d.salary)
+        && isAmountOrZero(d.savings)
+        && d.fixedItems is list && d.fixedItems.size() <= 50
+        && d.extraIncomes is list && d.extraIncomes.size() <= 20;
+    }
+
+    function validTransaction(d) {
+      return hasExactly(d, ['amount', 'merchantRaw', 'merchantName', 'merchantKey', 'occurredAt',
+                            'category', 'source', 'sourcePackage', 'paymentMethod', 'issuer', 'status',
+                            'reviewReason', 'fixedId', 'memo', 'rawText', 'notifWhen', 'updatedAt',
+                            'cancelPackage', 'cancelWhen', 'cancelledAt'])
+        && (isAmount(d.amount) || (d.amount is int && d.amount == 0 && d.status == 'needs_review'))
+        && isTextOrNull(d.merchantRaw, 100)
+        && isTextOrNull(d.merchantName, 100)
+        && isTextOrNull(d.merchantKey, 100)
+        && d.occurredAt is timestamp
+        && isCategory(d.category)
+        && d.source in ['card', 'manual', 'receipt']
+        && isTextOrNull(d.sourcePackage, 100)
+        && d.paymentMethod in ['card', 'cash', 'transfer']
+        && isTextOrNull(d.issuer, 20)
+        && d.status in ['normal', 'cancelled', 'needs_review']
+        && (d.reviewReason == null
+            || d.reviewReason in ['amount_missing', 'ambiguous_amount', 'foreign_currency',
+                                  'cancel_without_original', 'fixed_amount_mismatch',
+                                  'fixed_already_linked', 'transit_billing_overlap'])
+        && isTextOrNull(d.fixedId, 100)
+        && isTextOrNull(d.memo, 200)
+        // Rust는 원문을 글자 수 2000으로 막는다. 여기서는 UTF-16 단위로 세므로 이모지까지 생각해 4000이다.
+        && isTextOrNull(d.rawText, 4000)
+        && isIntOrNull(d.notifWhen)
+        && d.updatedAt is timestamp
+        && isTextOrNull(d.cancelPackage, 100)
+        && isIntOrNull(d.cancelWhen)
+        && (d.cancelledAt == null || d.cancelledAt is timestamp);
+    }
+
+    // 여기에 없는 경로는 모두 거부된다.
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validSettings(request.resource.data);
+
+      match /fixedExpenses/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validFixedExpense(request.resource.data);
+      }
+      match /periods/{start} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validPeriod(request.resource.data, start);
+      }
+      match /transactions/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validTransaction(request.resource.data);
+      }
+      match /merchantRules/{key} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && hasExactly(request.resource.data, ['category'])
+          && isCategory(request.resource.data.category);
+      }
+    }
+  }
+}

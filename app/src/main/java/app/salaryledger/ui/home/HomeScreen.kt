@@ -321,7 +321,7 @@ internal fun amountWithSmallUnit(text: String) = buildAnnotatedString {
 }
 
 @Composable
-private fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit) {
+internal fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit) {
     Row(modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Gutter), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
         trailing()

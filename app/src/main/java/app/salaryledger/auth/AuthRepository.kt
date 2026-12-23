@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
 
-class AuthRepository(context: Context) {
-    private val firebase = FirebaseAuth.getInstance()
+/** [firebase]는 기기 테스트가 로컬 에뮬레이터를 넣을 때만 바꾼다. */
+class AuthRepository(context: Context, private val firebase: FirebaseAuth = FirebaseAuth.getInstance()) {
     private val credentials = CredentialManager.create(context.applicationContext)
 
     private val _uid = MutableStateFlow(firebase.currentUser?.uid)
@@ -39,6 +39,25 @@ class AuthRepository(context: Context) {
         val response = credentials.getCredential(activity, GetCredentialRequest.Builder().addCredentialOption(option).build())
         val idToken = GoogleIdTokenCredential.createFrom(response.credential.data).idToken
         firebase.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /** 실패한 이유는 [emailAuthCode]와 [emailAuthMessage]로 문장으로 바꾼다. */
+    suspend fun signInWithEmail(email: String, password: String): Result<Unit> =
+        attempt { firebase.signInWithEmailAndPassword(email.trim(), password).await() }
+
+    suspend fun signUpWithEmail(email: String, password: String): Result<Unit> =
+        attempt { firebase.createUserWithEmailAndPassword(email.trim(), password).await() }
+
+    suspend fun sendPasswordReset(email: String): Result<Unit> =
+        attempt { firebase.sendPasswordResetEmail(email.trim()).await() }
+
+    private inline fun attempt(block: () -> Unit): Result<Unit> = try {
+        block()
         Result.success(Unit)
     } catch (e: CancellationException) {
         throw e

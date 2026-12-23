@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import app.salaryledger.auth.EmailAuthScreen
 import app.salaryledger.auth.SignInScreen
 import app.salaryledger.auth.signInErrorMessage
 import app.salaryledger.mock.HOME_MOCK_START
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 
 object Routes {
     const val SIGN_IN = "signin"
+    const val EMAIL = "email"
     const val SETUP = "setup"
     const val CONSENT = "consent"
     const val HOME = "home"
@@ -61,7 +63,7 @@ fun LedgerNavHost() {
             val scope = rememberCoroutineScope()
             var busy by remember { mutableStateOf(false) }
             var message by remember { mutableStateOf<String?>(null) }
-            SignInScreen(busy, message) {
+            SignInScreen(busy, message, onEmail = { nav.navigate(Routes.EMAIL) }) {
                 if (activity != null) {
                     scope.launch {
                         busy = true
@@ -74,6 +76,10 @@ fun LedgerNavHost() {
                     }
                 }
             }
+        }
+        composable(Routes.EMAIL) {
+            // 성공하면 uid가 바뀌어 홈으로 넘어간다.
+            EmailAuthScreen({ nav.popBackStack() }, auth::signInWithEmail, auth::signUpWithEmail, auth::sendPasswordReset)
         }
         composable(Routes.HOME) {
             // 가짜 데이터로 보여 주는 화면이다. 다른 화면이 생기면 notYet을 실제 이동으로 바꾼다.

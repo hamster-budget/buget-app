@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.salaryledger.R
@@ -24,6 +25,7 @@ private fun wantedSans(weight: FontWeight) = Font(
 private val WantedSans = FontFamily(
     wantedSans(FontWeight.Normal),
     wantedSans(FontWeight.SemiBold),
+    wantedSans(FontWeight.Bold),
     wantedSans(FontWeight.ExtraBold),
 )
 
@@ -33,6 +35,8 @@ private val Base = TextStyle(
     // 한글 낱말 중간에서 줄을 바꾸지 않는다. 지원하지 않는 기기에서는 기본 방식대로 바꾼다.
     lineBreak = LineBreak.Paragraph.copy(wordBreak = LineBreak.WordBreak.Phrase),
     localeList = LocaleList("ko"),
+    // Figma처럼 줄 높이의 남는 공간을 글자 위아래에 똑같이 나눈다. 기본값은 첫 줄 위와 끝 줄 아래를 잘라내 간격이 Figma보다 좁아진다.
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
 
 private fun style(size: Int, lineHeight: Int, weight: FontWeight, tracking: Double = 0.0) = Base.copy(
@@ -42,21 +46,21 @@ private fun style(size: Int, lineHeight: Int, weight: FontWeight, tracking: Doub
     letterSpacing = tracking.em,
 )
 
-// 화면에서 쓰는 크기는 13, 15, 17, 20, 40이고 굵기는 400, 600, 800(큰 금액)이다.
+// Figma 버전 B는 굵기 400과 700을 쓴다. "Figma"라고 적은 줄이 옮긴 값이고, 나머지는 아직 옮기지 않은 홈 화면의 이전 값이다.
 val Typography = Typography(
     displayLarge = style(56, 64, FontWeight.ExtraBold, -0.02),
     displayMedium = style(48, 56, FontWeight.ExtraBold, -0.02),
     displaySmall = style(40, 48, FontWeight.ExtraBold, -0.02),
     headlineLarge = style(32, 40, FontWeight.SemiBold, -0.02),
     headlineMedium = style(28, 36, FontWeight.SemiBold, -0.01),
-    headlineSmall = style(24, 32, FontWeight.SemiBold, -0.01),
+    headlineSmall = style(24, 35, FontWeight.Bold), // Figma: 화면의 큰 제목
     titleLarge = style(20, 28, FontWeight.SemiBold, -0.01),
-    titleMedium = style(17, 24, FontWeight.SemiBold, -0.01),
-    titleSmall = style(15, 22, FontWeight.SemiBold),
+    titleMedium = style(17, 24, FontWeight.Bold), // Figma: 화면 제목, 입력한 값
+    titleSmall = style(15, 20, FontWeight.Bold), // Figma: 목록 줄의 제목
     bodyLarge = style(17, 24, FontWeight.Normal),
-    bodyMedium = style(15, 22, FontWeight.Normal),
-    bodySmall = style(13, 18, FontWeight.Normal),
-    labelLarge = style(15, 20, FontWeight.SemiBold),
-    labelMedium = style(13, 18, FontWeight.SemiBold),
-    labelSmall = style(13, 18, FontWeight.Normal),
+    bodyMedium = style(15, 24, FontWeight.Normal), // Figma: 본문
+    bodySmall = style(13, 18, FontWeight.Normal), // Figma: 목록 줄의 설명
+    labelLarge = style(16, 22, FontWeight.Bold), // Figma: 버튼
+    labelMedium = style(13, 18, FontWeight.Bold), // Figma: 입력란 이름표
+    labelSmall = style(12, 16, FontWeight.Normal), // Figma: 버튼 아래 안내
 )

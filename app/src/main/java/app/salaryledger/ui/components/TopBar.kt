@@ -22,7 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.salaryledger.R
 
-/** 뒤로 가기와 가운데 제목이 있는 맨 위 줄(Figma 버전 B의 Top Bar). */
+/** 뒤로 가기와 가운데 제목이 있는 맨 위 줄(Figma 버전 B의 Top Bar). [title]이 비어 있으면 뒤로 가기만 있다. */
 @Composable
 fun TopBar(title: String, onBack: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp), contentAlignment = Alignment.Center) {
@@ -33,7 +33,7 @@ fun TopBar(title: String, onBack: () -> Unit) {
         ) {
             Icon(painterResource(R.drawable.ic_back), contentDescription = "뒤로")
         }
-        Text(
+        if (title.isNotEmpty()) Text(
             title,
             Modifier.padding(horizontal = 64.dp, vertical = 14.dp).semantics { heading() },
             style = MaterialTheme.typography.titleMedium,

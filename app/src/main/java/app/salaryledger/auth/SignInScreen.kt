@@ -70,7 +70,7 @@ fun SignInScreen(busy: Boolean, message: String?, onEmail: () -> Unit, onSignIn:
                 Text(
                     "카드 결제 알림을 읽어 지출을 자동으로 기록해요. 손으로 적지 않아도 됩니다.",
                     Modifier.padding(top = 18.dp),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = colors.onSurfaceVariant,
                 )
                 Column(Modifier.padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -83,7 +83,7 @@ fun SignInScreen(busy: Boolean, message: String?, onEmail: () -> Unit, onSignIn:
                 Text(
                     message,
                     Modifier.fillMaxWidth().padding(bottom = 14.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
             }

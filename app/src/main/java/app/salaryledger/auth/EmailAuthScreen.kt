@@ -1,20 +1,16 @@
 package app.salaryledger.auth
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,11 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +41,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.salaryledger.ui.components.LedgerField
 import app.salaryledger.ui.components.PrimaryButton
+import app.salaryledger.ui.components.TextLink
 import app.salaryledger.ui.components.TopBar
 import app.salaryledger.ui.theme.SalaryLedgerTheme
 import kotlinx.coroutines.launch
@@ -142,7 +138,7 @@ fun EmailAuthScreen(
                         onDone = ::submit,
                     )
                 } else {
-                    TextLink(if (sending) "메일을 보내는 중이에요" else "비밀번호를 잊으셨나요?", ::reset, Modifier.align(Alignment.End))
+                    TextLink(AnnotatedString(if (sending) "메일을 보내는 중이에요" else "비밀번호를 잊으셨나요?"), ::reset, Modifier.align(Alignment.End))
                 }
             }
             Column(Modifier.padding(start = 22.dp, end = 22.dp, top = 24.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -150,7 +146,7 @@ fun EmailAuthScreen(
                     Text(
                         message.orEmpty(),
                         Modifier.fillMaxWidth().padding(bottom = 14.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = if (messageIsError) colors.error else colors.onSurface,
                         textAlign = TextAlign.Center,
                     )
@@ -180,20 +176,6 @@ fun EmailAuthScreen(
                 )
             }
         }
-    }
-}
-
-/** 글자만 있는 버튼. 누르는 영역의 높이는 48dp다. */
-@Composable
-private fun TextLink(text: CharSequence, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        val style = MaterialTheme.typography.bodySmall
-        if (text is androidx.compose.ui.text.AnnotatedString) Text(text, style = style, color = colors.onSurfaceVariant)
-        else Text(text.toString(), style = style, color = colors.onSurfaceVariant)
     }
 }
 

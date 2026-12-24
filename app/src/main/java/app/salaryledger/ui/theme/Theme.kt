@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 
 // Figma "가계부 앱 UI 디자인" 버전 B의 색이다. 줄 끝의 B/…가 Figma 변수 이름이다.
 // 배경화면에서 색을 뽑는 기능은 쓰지 않는다.
-// tertiary, outline, errorContainer는 아직 옮기지 않은 홈 화면이 쓰는 이전 값이다.
+// outline, errorContainer는 아직 옮기지 않은 홈 화면이 쓰는 이전 값이다.
 private val LightColors = lightColorScheme(
     primary = Color(0xFFE8461D), // B/brand
     onPrimary = Color.White, // B/inv
@@ -17,7 +17,7 @@ private val LightColors = lightColorScheme(
     onPrimaryContainer = Color(0xFF441C30),
     secondary = Color(0xFF441C30), // B/plum. 화면의 큰 제목
     onSecondary = Color.White,
-    tertiary = Color(0xFF9499A5),
+    tertiary = Color(0xFF207146), // B/success. 좋은 쪽을 뜻하는 글자
     background = Color.White, // B/bg
     onBackground = Color(0xFF23171E), // B/ink
     surface = Color.White,
@@ -41,7 +41,7 @@ private val DarkColors = darkColorScheme(
     onPrimaryContainer = Color(0xFFFFE1D1),
     secondary = Color(0xFFF3D9E3),
     onSecondary = Color(0xFF441C30),
-    tertiary = Color(0xFF5D626D),
+    tertiary = Color(0xFF7CCB9C),
     background = Color(0xFF181214),
     onBackground = Color(0xFFF3ECE9),
     surface = Color(0xFF181214),

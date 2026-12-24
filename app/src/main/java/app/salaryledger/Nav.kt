@@ -22,6 +22,7 @@ import app.salaryledger.auth.signInErrorMessage
 import app.salaryledger.mock.HOME_MOCK_START
 import app.salaryledger.mock.homeMocks
 import app.salaryledger.ui.home.HomeScreen
+import app.salaryledger.ui.onboarding.NotificationConsentScreen
 import app.salaryledger.ui.theme.label
 import kotlinx.coroutines.launch
 
@@ -46,6 +47,8 @@ fun LedgerNavHost() {
     val uid by auth.uid.collectAsState()
     val nav = rememberNavController()
     val start = remember { if (uid == null) Routes.SIGN_IN else Routes.HOME }
+    // 다른 화면이 생기면 notYet을 실제 동작으로 바꾼다.
+    fun notYet(screen: String) = Toast.makeText(context, "아직 없는 화면입니다: $screen", Toast.LENGTH_SHORT).show()
 
     // 로그인하거나 로그아웃하면 화면 기록을 모두 지운다. 뒤로 가기로 이전 계정의 화면에 돌아갈 수 없다.
     // 화면을 돌려도 값이 남아야 보던 화면이 유지된다.
@@ -81,16 +84,23 @@ fun LedgerNavHost() {
             // 성공하면 uid가 바뀌어 홈으로 넘어간다.
             EmailAuthScreen({ nav.popBackStack() }, auth::signInWithEmail, auth::signUpWithEmail, auth::sendPasswordReset)
         }
+        composable(Routes.CONSENT) {
+            // 화면만 있다. 알림을 읽는 기능(계획 Task 12)이 생기면 동의했을 때 시스템의 알림 접근 설정을 연다.
+            NotificationConsentScreen(
+                onBack = { nav.popBackStack() },
+                onAgree = { notYet("알림 접근 설정") },
+                onLater = { nav.popBackStack() },
+            )
+        }
         composable(Routes.HOME) {
-            // 가짜 데이터로 보여 주는 화면이다. 다른 화면이 생기면 notYet을 실제 이동으로 바꾼다.
-            fun notYet(screen: String) = Toast.makeText(context, "아직 없는 화면입니다: $screen", Toast.LENGTH_SHORT).show()
+            // 가짜 데이터로 보여 주는 화면이다.
             var index by rememberSaveable { mutableIntStateOf(HOME_MOCK_START) }
             HomeScreen(
                 state = homeMocks[index],
                 onPrev = { index-- },
                 onNext = { index++ },
                 onOpenSettings = { notYet("설정") },
-                onEnableAccess = { notYet("알림 권한 설정") },
+                onEnableAccess = { nav.navigate(Routes.CONSENT) },
                 onOpenReview = { notYet("확인 필요 목록") },
                 onOpenIncome = { notYet("추가 수입") },
                 onOpenCategory = { notYet("${it.label()} 지출 목록") },

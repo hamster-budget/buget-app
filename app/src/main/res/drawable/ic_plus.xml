@@ -1,0 +1,13 @@
+<!-- Figma "가계부 앱 UI 디자인" 버전 B의 아이콘. 색은 쓰는 곳에서 입힌다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="26"
+    android:viewportHeight="26">
+    <path
+        android:pathData="M13 5.41667V20.5833M5.41667 13H20.5833"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

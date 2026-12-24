@@ -3,47 +3,47 @@ package app.salaryledger.ui.home
 import uniffi.ledger_core.BarLayout
 import uniffi.ledger_core.Category
 
-/** [shareText]는 전체 지출 중 이 카테고리의 비율이다. 예: "43%" */
-data class CategoryRow(val category: Category, val amountText: String, val shareText: String)
+data class CategoryRow(val category: Category, val amountText: String)
 
-data class FixedRow(
-    val fixedId: String,
-    val name: String,
-    val dueText: String,
-    val done: Boolean,
-    val amountText: String,
-)
+/** [dayText]는 "25일"이나 "말일"이다. */
+data class FixedRow(val fixedId: String, val name: String, val dayText: String, val done: Boolean, val amountText: String)
+
+/** [caption]은 "12:24 · 음식"처럼 시각과 카테고리다. */
+data class RecentRow(val id: String, val merchant: String, val caption: String, val category: Category, val amountText: String)
+
+/** 쓸 수 있는 돈을 넘겼을 때만 있다. 예: "104.9% 사용", "58,300원 초과" */
+data class OverBudget(val usedPercentText: String, val overText: String)
 
 data class HomeUiState(
+    /** 예: "12/25 ~ 1/24" */
     val periodLabel: String,
+    /** "남은 돈" 또는 넘겼으면 "초과 금액" */
+    val headline: String,
+    val headlineAmount: String,
+    /** 그림을 가리지 않게 두 줄로 나눠 쓴다. */
+    val usedLine: String,
+    /** 예: "월급일까지 17일". 지금 기간이 아니면 null이다. */
+    val paydayText: String?,
+    val over: OverBudget?,
     /** "이번 달 월급" 또는 추가 수입이 있으면 "이번 달 수입" */
     val incomeLabel: String,
     val incomeText: String,
     /** 추가 수입이 있을 때 수입을 이루는 항목. 예: "월급 + 설 상여금" */
     val incomeNote: String?,
-    val savingsText: String,
-    val fixedText: String,
-    val spendableText: String,
     /** 저축, 고정지출, 쓸 수 있는 돈의 비율. 수입이 0 이하면 비어 있다. */
     val allocation: List<Float>,
-    val headline: String,
-    val headlineAmount: String,
-    val usedLine: String,
+    /** 범례에 쓰는 짧은 금액. 예: "60만" */
+    val savingsShort: String,
+    val fixedShort: String,
+    val spendableShort: String,
+    val spendableText: String,
     val bar: BarLayout,
     val barDescription: String,
     val categories: List<CategoryRow>,
+    /** 홈에 보여 줄 고정지출 몇 건. 전체 건수는 [fixedCount]다. */
     val fixedRows: List<FixedRow>,
+    val fixedCount: Int,
+    val recent: List<RecentRow>,
     val needsReviewCount: Int,
     val notificationAccessMissing: Boolean,
-    val canGoPrev: Boolean,
-    val canGoNext: Boolean,
 )
-
-/** 금액마다 전체에서 차지하는 비율(%)을 정수로 돌려준다. 반올림 때문에 합이 99나 101이 되지 않게, 버린 소수가 큰 순서로 1씩 더한다. */
-fun sharePercents(amounts: List<Long>): List<Int> {
-    val total = amounts.sum()
-    if (total <= 0) return amounts.map { 0 }
-    val floors = amounts.map { (it * 100 / total).toInt() }
-    val bump = amounts.indices.sortedByDescending { amounts[it] * 100 % total }.take(100 - floors.sum()).toSet()
-    return floors.mapIndexed { i, percent -> if (i in bump) percent + 1 else percent }
-}

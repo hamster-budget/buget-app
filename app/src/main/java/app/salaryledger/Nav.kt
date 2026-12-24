@@ -28,6 +28,7 @@ import app.salaryledger.auth.signInErrorMessage
 import app.salaryledger.data.writeFailures
 import app.salaryledger.mock.HOME_MOCK_START
 import app.salaryledger.mock.homeMocks
+import app.salaryledger.ui.components.NavTab
 import app.salaryledger.ui.home.HomeScreen
 import app.salaryledger.ui.onboarding.NotificationConsentScreen
 import app.salaryledger.ui.onboarding.SalarySetupScreen
@@ -136,16 +137,25 @@ private fun SignedInScreens(start: String) {
             var index by rememberSaveable { mutableIntStateOf(HOME_MOCK_START) }
             HomeScreen(
                 state = homeMocks[index],
-                onPrev = { index-- },
-                onNext = { index++ },
-                onOpenSettings = { notYet("설정") },
+                periods = homeMocks.map { it.periodLabel },
+                onSelectPeriod = { index = it },
+                onOpenNotifications = { notYet("알림") },
                 onEnableAccess = { nav.navigate(Routes.CONSENT) },
                 onOpenReview = { notYet("확인 필요 목록") },
                 onOpenIncome = { notYet("추가 수입") },
                 onOpenCategory = { notYet("${it.label()} 지출 목록") },
-                onOpenAll = { notYet("지출 목록") },
+                onOpenFixed = { nav.navigate(Routes.FIXED) },
                 onEditFixed = { notYet("고정지출 금액 수정") },
+                onOpenTransaction = { notYet("지출 상세") },
                 onAdd = { notYet("직접 입력") },
+                onSelectTab = {
+                    when (it) {
+                        NavTab.HOME -> Unit
+                        NavTab.LIST -> notYet("지출 내역")
+                        NavTab.STATS -> notYet("통계")
+                        NavTab.SETTINGS -> notYet("설정")
+                    }
+                },
             )
         }
         composable(Routes.FIXED) { FixedExpensesScreen(onBack = { nav.popBackStack() }) }

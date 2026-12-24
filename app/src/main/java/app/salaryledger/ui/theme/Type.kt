@@ -50,17 +50,17 @@ private fun style(size: Int, lineHeight: Int, weight: FontWeight, tracking: Doub
 val Typography = Typography(
     displayLarge = style(56, 64, FontWeight.ExtraBold, -0.02),
     displayMedium = style(48, 56, FontWeight.ExtraBold, -0.02),
-    displaySmall = style(40, 48, FontWeight.ExtraBold, -0.02),
+    displaySmall = style(40, 50, FontWeight.Bold), // Figma: 큰 금액
     headlineLarge = style(32, 40, FontWeight.SemiBold, -0.02),
     headlineMedium = style(28, 36, FontWeight.SemiBold, -0.01),
     headlineSmall = style(24, 35, FontWeight.Bold), // Figma: 화면의 큰 제목
-    titleLarge = style(20, 28, FontWeight.SemiBold, -0.01),
+    titleLarge = style(19, 26, FontWeight.Bold), // Figma: 구역 제목
     titleMedium = style(17, 24, FontWeight.Bold), // Figma: 화면 제목, 입력한 값
     titleSmall = style(15, 20, FontWeight.Bold), // Figma: 목록 줄의 제목, 글자만 있는 버튼
     bodyLarge = style(15, 24, FontWeight.Normal), // Figma: 본문
     bodyMedium = style(14, 22, FontWeight.Normal), // Figma: 목록의 본문
     bodySmall = style(13, 18, FontWeight.Normal), // Figma: 목록 줄의 설명
-    labelLarge = style(16, 22, FontWeight.Bold), // Figma: 버튼
+    labelLarge = style(16, 22, FontWeight.Bold), // Figma: 버튼, 목록 줄의 이름과 금액
     labelMedium = style(13, 18, FontWeight.Bold), // Figma: 입력란 이름표
     labelSmall = style(12, 16, FontWeight.Normal), // Figma: 버튼 아래 안내
 )

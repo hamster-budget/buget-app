@@ -22,12 +22,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.salaryledger.R
 
-/** 뒤로 가기와 가운데 제목이 있는 맨 위 줄(Figma 버전 B의 Top Bar). [title]이 비어 있으면 뒤로 가기만 있다. */
+/** 뒤로 가기와 가운데 제목이 있는 맨 위 줄(Figma 버전 B의 Top Bar). [title]이 비어 있으면 뒤로 가기만, [onBack]이 null이면 제목만 있다. */
 @Composable
-fun TopBar(title: String, onBack: () -> Unit) {
+fun TopBar(title: String, onBack: (() -> Unit)?) {
     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp), contentAlignment = Alignment.Center) {
         // 아이콘은 24dp지만 누르는 영역은 48dp다.
-        Box(
+        if (onBack != null) Box(
             Modifier.align(Alignment.CenterStart).padding(start = 8.dp).size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {

@@ -262,4 +262,31 @@ class RepositoriesTest {
         val causes = generateSequence(error) { it.cause }.toList()
         assertEquals("$causes", "PERMISSION_DENIED", causes.filterIsInstance<FirebaseFirestoreException>().firstOrNull()?.code?.name)
     }
+
+    @Test
+    fun settingsAndFixedChangesReachOnlyTheCurrentPeriod() = runBlocking {
+        val today = LocalDate.of(2026, 12, 16)
+        // 월급을 설정하기 전에 넣은 고정지출은 기간을 만들지 않는다.
+        val savedRent = repos.applyFixedExpense(rent, today)
+        sync()
+        assertNull(repos.periods.firstPeriodStart())
+
+        repos.applySettings(settings, today)
+        sync()
+        val created = repos.periods.period(LocalDate.of(2026, 11, 25)).first()!!
+        assertEquals(2_400_000, created.salary)
+        assertEquals(listOf(PeriodFixedItem(savedRent.id, "월세", 450_000, 25)), created.fixedItems)
+
+        // 다음 기간으로 넘어간 뒤에 고정지출을 더하고, 끄고, 월급을 올린다.
+        val later = LocalDate.of(2026, 12, 26)
+        val savedNetflix = repos.applyFixedExpense(netflix, later)
+        repos.applyFixedExpense(savedRent.copy(active = false), later)
+        repos.applySettings(settings.copy(salary = 2_600_000), later)
+        sync()
+        val current = repos.periods.period(LocalDate.of(2026, 12, 25)).first()!!
+        assertEquals(2_600_000, current.salary)
+        assertEquals(listOf(savedNetflix.id), current.fixedItems.map { it.fixedId })
+        assertEquals("지난 기간은 그대로다", created, repos.periods.period(created.start).first())
+        assertEquals(listOf(savedNetflix), repos.settings.fixedExpenses().first())
+    }
 }

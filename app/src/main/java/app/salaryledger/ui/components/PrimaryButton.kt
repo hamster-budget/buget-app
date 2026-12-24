@@ -22,18 +22,18 @@ import androidx.compose.ui.unit.sp
 
 /**
  * 화면에서 가장 중요한 버튼(Figma의 B/Button/Primary).
- * [busy]인 동안에는 돌아가는 표시가 붙고 눌리지 않는다.
+ * [busy]인 동안에는 돌아가는 표시가 붙고 눌리지 않는다. [enabled]가 false면 회색이 된다(Figma에 없어 정한 색이다).
  */
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false) {
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false, enabled: Boolean = true) {
     val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-        enabled = !busy,
+        enabled = enabled && !busy,
         shape = RoundedCornerShape(28.dp),
-        color = colors.primary,
-        contentColor = colors.onPrimary,
+        color = if (enabled) colors.primary else colors.surfaceVariant,
+        contentColor = if (enabled) colors.onPrimary else colors.onSurfaceVariant,
     ) {
         Row(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), Arrangement.Center, Alignment.CenterVertically) {
             if (busy) {
@@ -42,6 +42,23 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
                 CircularProgressIndicator(Modifier.padding(end = 10.dp).size(size), color = LocalContentColor.current, strokeWidth = 2.dp)
             }
             Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** 덜 중요한 버튼(Figma의 Button/Soft). 옅은 주황 바탕에 붉은 글자다. */
+@Composable
+fun SoftButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = colors.primaryContainer,
+        contentColor = colors.error,
+    ) {
+        Row(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), Arrangement.Center, Alignment.CenterVertically) {
+            Text(text, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
         }
     }
 }

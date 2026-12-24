@@ -20,19 +20,20 @@ fun Category.label(): String = when (this) {
     Category.UNCATEGORIZED -> "미분류"
 }
 
+/** Figma 버전 B의 B/cat/… 변수 값이다. */
 fun Category.color(): Color = when (this) {
-    Category.FOOD -> Color(0xFF2FA56B)
-    Category.CAFE_SNACK -> Color(0xFFF08A3C)
-    Category.CONVENIENCE_MART -> Color(0xFF0E9384)
-    Category.SHOPPING -> Color(0xFF3B82F6)
-    Category.TRANSPORT -> Color(0xFFE86AA6)
-    Category.SUBSCRIPTION -> Color(0xFFE6B422)
-    Category.HOUSING_TELECOM -> Color(0xFF6B5BD6)
-    Category.HOBBY_LEISURE -> Color(0xFF5CC8F5)
-    Category.BEAUTY -> Color(0xFFB45309)
-    Category.HEALTH -> Color(0xFFA3A635)
-    Category.ETC -> Color(0xFF8E8E93)
-    Category.UNCATEGORIZED -> Color(0xFFB0B0B5)
+    Category.FOOD -> Color(0xFF80B77C)
+    Category.CAFE_SNACK -> Color(0xFFC98A5A)
+    Category.CONVENIENCE_MART -> Color(0xFF4B9378)
+    Category.SHOPPING -> Color(0xFFF59951)
+    Category.TRANSPORT -> Color(0xFFE58A9B)
+    Category.SUBSCRIPTION -> Color(0xFFE3B43E)
+    Category.HOUSING_TELECOM -> Color(0xFF74516B)
+    Category.HOBBY_LEISURE -> Color(0xFFED582D)
+    Category.BEAUTY -> Color(0xFFC77BA8)
+    Category.HEALTH -> Color(0xFF6E9BC5)
+    Category.ETC -> Color(0xFFA39A96)
+    Category.UNCATEGORIZED -> Color(0xFFD9D2CD)
 }
 
 @DrawableRes

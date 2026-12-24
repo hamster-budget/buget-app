@@ -1,400 +1,464 @@
 package app.salaryledger.ui.home
 
-import androidx.compose.foundation.BorderStroke
+import android.app.Activity
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import app.salaryledger.R
-import uniffi.ledger_core.Category
 import app.salaryledger.mock.HOME_MOCK_START
 import app.salaryledger.mock.homeMocks
+import app.salaryledger.ui.components.BottomNav
+import app.salaryledger.ui.components.NavTab
+import app.salaryledger.ui.components.SegmentBar
 import app.salaryledger.ui.theme.SalaryLedgerTheme
 import app.salaryledger.ui.theme.color
-import app.salaryledger.ui.theme.icon
 import app.salaryledger.ui.theme.label
+import uniffi.ledger_core.Category
+import kotlin.math.roundToInt
 
-// 글자의 왼쪽 끝은 두 줄뿐이다. 화면 가장자리에서 20dp, 그리고 색 칩이나 상자 안쪽인 40dp.
-private val Gutter = 20.dp
-private val ChipSize = 10.dp
-private val ChipGap = 10.dp
+// 그림 위에 놓이는 글자의 색이다. 그림이 늘 밝아서 어두운 화면에서도 같은 색을 쓴다.
+private val HeroInk = Color(0xFF23171E) // B/ink
+private val HeroPlum = Color(0xFF441C30) // B/plum
+private val HeroCream = Color(0xFFFFF8F0) // B/cream
+private val HeroDanger = Color(0xFFBD3722) // B/danger
 
-// 두 줄이 되는 문장은 마지막 줄에 낱말 하나만 남지 않게 줄 길이를 고르게 나눈다.
-private val Balanced = LineBreak.Heading.copy(wordBreak = LineBreak.WordBreak.Phrase)
+// 상태 표시줄 아래의 그림 높이(Figma 318 − 상태 표시줄 36). 아래쪽 [SheetOverlap]만큼은 흰 시트에 덮인다.
+private val HeroHeight = 282.dp
+private val SheetOverlap = 28.dp
 
-private val GlyphOnTile = Color(0xFF16181D)
-
-// "남은 돈" 패널은 밝은 화면에서도 어두우므로 초과 표시는 늘 밝은 빨강을 쓴다.
-private val OverOnPanel = Color(0xFFFF8177)
-
+/**
+ * Figma "B · 04 홈"과 "B · 08 홈 · 예산 초과". 위에는 그림과 남은 돈, 아래 흰 시트에는 월급·사용 현황·고정지출·최근 내역이 있다.
+ * [periods]는 고를 수 있는 기간의 이름이고 [onSelectPeriod]는 그 순번을 받는다.
+ */
 @Composable
 fun HomeScreen(
     state: HomeUiState,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
-    onOpenSettings: () -> Unit,
+    periods: List<String>,
+    onSelectPeriod: (Int) -> Unit,
+    onOpenNotifications: () -> Unit,
     onEnableAccess: () -> Unit,
     onOpenReview: () -> Unit,
     onOpenIncome: () -> Unit,
     onOpenCategory: (Category) -> Unit,
-    onOpenAll: () -> Unit,
+    onOpenFixed: () -> Unit,
     onEditFixed: (String) -> Unit,
+    onOpenTransaction: (String) -> Unit,
     onAdd: () -> Unit,
+    onSelectTab: (NavTab) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    // 위와 옆은 시스템 줄을 피하고, 아래는 내용이 시스템 줄 밑으로 이어지다가 끝에서만 여백을 둔다.
-    Scaffold(contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)) { innerPadding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding) // 스크롤한 내용이 상태 표시줄과 겹치지 않게 스크롤 바깥에 둔다.
-                .verticalScroll(rememberScrollState())
-                .wrapContentWidth()
-                .widthIn(max = 600.dp) // 가로 화면과 폴더블에서 줄이 너무 길어지지 않게 한다.
-                .navigationBarsPadding()
-                .padding(bottom = 32.dp),
-        ) {
-            TopBar(state, onPrev, onNext, onAdd, onOpenSettings)
-            if (state.notificationAccessMissing) AccessBanner(onEnableAccess)
-            if (state.needsReviewCount > 0) ReviewNotice(state.needsReviewCount, onOpenReview)
-            Income(state, onOpenIncome)
-            Remaining(state)
+    val scroll = rememberScrollState()
+    // 그림이 상태 표시줄 밑으로 다 올라가면 그 자리를 바탕색으로 덮어, 시트의 글자가 시계와 겹치지 않게 한다.
+    val heroScroll = with(LocalDensity.current) { (HeroHeight - SheetOverlap).toPx() }
+    val covered by remember(heroScroll) { derivedStateOf { (scroll.value / heroScroll).coerceIn(0f, 1f) } }
+    val overHero by remember { derivedStateOf { covered < 0.5f } }
+    DarkStatusBarIcons(overHero || !isSystemInDarkTheme())
 
-            SectionHeader("카테고리별 지출", Modifier.padding(top = 16.dp)) {
-                Row(
+    Surface(Modifier.fillMaxSize(), color = colors.background) {
+        Column {
+            Box(Modifier.weight(1f)) {
+                Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+                    Hero(state, periods, onSelectPeriod, onOpenNotifications)
+                    Sheet(state, onEnableAccess, onOpenReview, onOpenIncome, onOpenCategory, onOpenFixed, onEditFixed, onOpenTransaction) { onSelectTab(NavTab.LIST) }
+                }
+                Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).graphicsLayer { alpha = covered }.background(colors.background))
+                Box(
                     Modifier
-                        .offset(x = 6.dp) // 화살표 그림 오른쪽의 빈 여백만큼 밀어 금액 열과 끝을 맞춘다.
+                        .align(Alignment.BottomEnd)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                        .padding(end = 20.dp, bottom = 16.dp)
+                        // Figma의 그림자는 주황빛이다(0 8 18, #E8451C 30%).
+                        .shadow(10.dp, CircleShape, ambientColor = colors.primary, spotColor = colors.primary)
                         .clip(CircleShape)
-                        .clickable(role = Role.Button, onClick = onOpenAll)
-                        .heightIn(min = 48.dp)
-                        .padding(start = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .background(colors.primary)
+                        .clickable(role = Role.Button, onClick = onAdd)
+                        .size(56.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text("전체 보기", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
-                    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, Modifier.size(20.dp), tint = colors.outline)
+                    Icon(painterResource(R.drawable.ic_plus), contentDescription = "직접 입력", tint = colors.onPrimary)
                 }
             }
-            if (state.categories.isEmpty()) {
-                Text(
-                    "아직 기록된 지출이 없어요",
-                    Modifier.padding(horizontal = Gutter, vertical = 12.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            state.categories.forEach { row -> CategoryItem(row) { onOpenCategory(row.category) } }
+            BottomNav(NavTab.HOME, onSelectTab)
+        }
+    }
+}
 
-            if (state.fixedRows.isNotEmpty()) {
-                Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(8.dp).background(colors.surfaceContainer))
-                SectionHeader("고정지출") {
-                    val pending = state.fixedRows.count { !it.done }
+/** 이 화면이 보이는 동안 상태 표시줄의 아이콘을 어둡게([dark]) 또는 밝게 한다. 떠날 때 화면 밝기에 맞는 값으로 되돌린다. */
+@Composable
+private fun DarkStatusBarIcons(dark: Boolean) {
+    val view = LocalView.current
+    val darkTheme = isSystemInDarkTheme()
+    DisposableEffect(dark, darkTheme) {
+        val controller = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+        controller?.isAppearanceLightStatusBars = dark
+        onDispose { controller?.isAppearanceLightStatusBars = !darkTheme }
+    }
+}
+
+@Composable
+private fun Hero(state: HomeUiState, periods: List<String>, onSelectPeriod: (Int) -> Unit, onOpenNotifications: () -> Unit) {
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Box(Modifier.fillMaxWidth().heightIn(min = statusBar + HeroHeight)) {
+        HeroIllustration(Modifier.matchParentSize())
+        Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).wrapContentWidth().widthIn(max = 600.dp)) {
+            Box(Modifier.fillMaxWidth().padding(top = 8.dp, end = 22.dp), contentAlignment = Alignment.CenterEnd) {
+                Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onOpenNotifications)) {
+                    Icon(painterResource(R.drawable.ic_bell), contentDescription = "알림", Modifier.size(24.dp), tint = HeroPlum)
+                }
+            }
+            // 오른쪽의 햄스터를 가리지 않게 글자는 화면 폭의 60%까지만 쓴다. 아래 여백에는 시트가 덮는 만큼이 들어 있다.
+            Column(
+                Modifier.fillMaxWidth(0.6f).padding(start = 22.dp, top = 22.dp, bottom = SheetOverlap + 16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box {
+                    var picking by remember { mutableStateOf(false) }
+                    Row(
+                        Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "기간 고르기", role = Role.DropdownList) { picking = true },
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("${state.periodLabel} ${state.headline}", style = MaterialTheme.typography.labelLarge, color = HeroPlum)
+                        Icon(painterResource(R.drawable.ic_chevron_down), contentDescription = null, Modifier.size(18.dp), tint = HeroPlum)
+                    }
+                    DropdownMenu(picking, { picking = false }, shape = RoundedCornerShape(16.dp), containerColor = MaterialTheme.colorScheme.background) {
+                        periods.forEachIndexed { i, period ->
+                            val style = MaterialTheme.typography.bodyLarge
+                            DropdownMenuItem(
+                                text = { Text(period, style = if (period == state.periodLabel) style.copy(fontWeight = FontWeight.Bold) else style) },
+                                onClick = { onSelectPeriod(i); picking = false },
+                            )
+                        }
+                    }
+                }
+                Text(
+                    state.headlineAmount,
+                    style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "pnum"),
+                    color = HeroInk,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 36.sp, stepSize = 2.sp),
+                )
+                Text(state.usedLine, style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 18.sp, fontFeatureSettings = "pnum"), color = HeroInk)
+                if (state.paydayText != null) {
                     Text(
-                        if (pending > 0) "예정 ${pending}건" else "모두 완료",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
+                        state.paydayText,
+                        Modifier.background(HeroCream, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = HeroDanger,
                     )
                 }
-                state.fixedRows.forEach { row -> FixedItem(row) { onEditFixed(row.fixedId) } }
             }
         }
     }
 }
 
+/**
+ * 배경 그림 위에 금화와 두 앞발을 겹쳐 그린다(Figma의 "처음 햄스터 + 자세한 금화").
+ * Figma에서 그림은 397.5×318 상자에 놓여 있다. 그 상자가 이 영역을 덮도록 키워 가운데에 두고, 금화와 앞발은 상자 안의 제자리에 그린다.
+ */
 @Composable
-private fun TopBar(state: HomeUiState, onPrev: () -> Unit, onNext: () -> Unit, onAdd: () -> Unit, onOpenSettings: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(end = 4.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrev, enabled = state.canGoPrev) {
-                Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = "이전 기간")
-            }
-            Text(
-                state.periodLabel,
-                // 기간을 넘겨도 화살표가 움직이지 않게 폭을 정해 둔다.
-                Modifier.weight(1f, fill = false).widthIn(min = 116.dp),
-                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "pnum"),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 17.sp, stepSize = 1.sp),
-            )
-            IconButton(onClick = onNext, enabled = state.canGoNext) {
-                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = "다음 기간")
-            }
-        }
-        // 직접 입력은 보조 수단이다. 떠 있는 버튼은 금액을 가리므로 위쪽 줄에 둔다.
-        IconButton(onClick = onAdd) {
-            Icon(painterResource(R.drawable.ic_add), contentDescription = "지출 직접 입력")
-        }
-        IconButton(onClick = onOpenSettings) {
-            Icon(painterResource(R.drawable.ic_settings), contentDescription = "설정")
-        }
+private fun HeroIllustration(modifier: Modifier = Modifier) {
+    val hero = ImageBitmap.imageResource(R.drawable.home_hero)
+    val coin = ImageBitmap.imageResource(R.drawable.home_hero_coin)
+    val pawLeft = ImageBitmap.imageResource(R.drawable.home_hero_paw_left)
+    val pawRight = ImageBitmap.imageResource(R.drawable.home_hero_paw_right)
+    Canvas(modifier.clipToBounds()) {
+        val unit = maxOf(size.width / 397.5f, size.height / 318f)
+        val left = (size.width - 397.5f * unit) / 2
+        // 가로로 넓은 화면에서는 그림의 위아래가 잘린다. 그때 햄스터(상자 높이의 52% 지점)가 가운데에 오게 한다.
+        val top = (size.height / 2 - 0.52f * 318f * unit).coerceIn(size.height - 318f * unit, 0f)
+        fun place(image: ImageBitmap, x: Float, y: Float, width: Float, height: Float) = drawImage(
+            image,
+            dstOffset = IntOffset((left + x * unit).roundToInt(), (top + y * unit).roundToInt()),
+            dstSize = IntSize((width * unit).roundToInt(), (height * unit).roundToInt()),
+            filterQuality = FilterQuality.High,
+        )
+        place(hero, 0f, 0f, 397.5f, 318f)
+        place(coin, 266.33f, 151.61f, 38.756f, 38.756f)
+        place(pawLeft, 260.88f, 161.07f, 10.35f, 14.49f)
+        place(pawRight, 293.99f, 167.27f, 14.08f, 15.73f)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AccessBanner(onClick: () -> Unit) {
+private fun Sheet(
+    state: HomeUiState,
+    onEnableAccess: () -> Unit,
+    onOpenReview: () -> Unit,
+    onOpenIncome: () -> Unit,
+    onOpenCategory: (Category) -> Unit,
+    onOpenFixed: () -> Unit,
+    onEditFixed: (String) -> Unit,
+    onOpenTransaction: (String) -> Unit,
+    onOpenAll: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 12.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.errorContainer,
-        contentColor = colors.onSurface,
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_notifications_off), contentDescription = null, Modifier.size(20.dp), tint = colors.error)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text("자동 기록이 멈췄어요", style = MaterialTheme.typography.titleSmall)
-                Text("알림 접근 권한이 꺼져 있어 카드 결제 알림을 읽지 못해요", style = MaterialTheme.typography.bodySmall.copy(lineBreak = Balanced), color = colors.onSurfaceVariant)
-            }
-            Text(
-                "권한 켜기",
-                Modifier.background(colors.error, CircleShape).padding(horizontal = 14.dp, vertical = 10.dp),
-                color = colors.onError,
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ReviewNotice(count: Int, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter).padding(bottom = 12.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surfaceContainer,
-    ) {
-        Row(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("확인이 필요한 지출 ${count}건", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = colors.outline)
-        }
-    }
-}
-
-/** 월급에서 저축과 고정지출을 빼면 쓸 수 있는 돈이 남는다. 가장 진한 조각이 아래 패널이 다루는 돈이다. */
-@Composable
-private fun Income(state: HomeUiState, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
     Column(
         Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "추가 수입 입력", onClick = onClick)
-            .padding(horizontal = Gutter)
-            .padding(top = 8.dp, bottom = 16.dp),
+            .offset(y = -SheetOverlap)
+            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .background(colors.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .wrapContentWidth()
+            .widthIn(max = 600.dp)
+            .padding(start = 22.dp, end = 22.dp, top = 26.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                Text(state.incomeLabel, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, Modifier.size(20.dp), tint = colors.outline)
+        // 알림 두 가지는 Figma에 없어 버전 B의 옅은 주황 상자로 만들었다.
+        if (state.notificationAccessMissing || state.needsReviewCount > 0) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (state.notificationAccessMissing) {
+                    Notice(R.drawable.ic_bell, "자동 기록이 멈췄어요", "알림 접근 권한이 꺼져 있어 카드 결제 알림을 읽지 못해요", "권한 켜기", onEnableAccess)
+                }
+                if (state.needsReviewCount > 0) {
+                    Notice(R.drawable.ic_alert_circle, "확인이 필요한 지출 ${state.needsReviewCount}건", null, "확인하기", onOpenReview)
+                }
             }
-            Text(state.incomeText, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
         }
-        state.incomeNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
-        SegmentBar(
-            listOf(colors.tertiary, colors.secondary, colors.primary).zip(state.allocation),
-            height = 8.dp,
-            modifier = Modifier.padding(vertical = 12.dp),
-        )
-        AllocationRow(colors.tertiary, "저축", "−${state.savingsText}")
-        AllocationRow(colors.secondary, "고정지출", "−${state.fixedText}")
-        // 쓸 수 있는 돈이 없으면 바에 검은 조각도 없다. 칩도 비운다.
-        AllocationRow(colors.primary.takeIf { (state.allocation.getOrNull(2) ?: 0f) > 0f }, "쓸 수 있는 돈", state.spendableText, strong = true)
-    }
-}
 
-/** [color]가 null이면 칩을 테두리만 그린다. */
-@Composable
-private fun AllocationRow(color: Color?, name: String, amount: String, strong: Boolean = false) {
-    val colors = MaterialTheme.colorScheme
-    val textColor = when {
-        strong && amount.startsWith("−") -> colors.error
-        strong -> colors.onSurface
-        else -> colors.onSurfaceVariant
-    }
-    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Chip(color)
-        Text(
-            name,
-            Modifier.weight(1f).padding(start = ChipGap),
-            style = if (strong) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-            color = if (strong) colors.onSurface else colors.onSurfaceVariant,
-        )
-        Text(
-            amount,
-            Modifier.padding(start = 12.dp),
-            style = if (strong) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-            color = textColor,
-        )
-    }
-}
-
-@Composable
-private fun Remaining(state: HomeUiState) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter),
-        shape = RoundedCornerShape(24.dp),
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
-        // 어두운 화면에서는 패널이 바탕과 비슷해서 테두리로 구분한다.
-        border = if (isSystemInDarkTheme()) BorderStroke(1.dp, colors.onPrimaryContainer.copy(alpha = 0.1f)) else null,
-    ) {
-        val quiet = LocalContentColor.current.copy(alpha = 0.64f)
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp)) {
-            Text(state.headline, style = MaterialTheme.typography.bodyMedium, color = quiet)
-            Text(
-                amountWithSmallUnit(state.headlineAmount),
-                Modifier.offset(x = (-2).dp), // 큰 숫자의 왼쪽 여백을 빼서 위아래 글자와 끝을 맞춘다.
-                style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "pnum"),
-                color = if (state.bar.budgetMarker != null) OverOnPanel else LocalContentColor.current,
-                maxLines = 1,
-                // 금액이 길거나 글자를 키워도 한 줄에 들어가게 줄인다.
-                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 40.sp, stepSize = 2.sp),
-            )
-            Text(
-                // 줄이 바뀔 때 "1,193,100원 중"이 한 덩어리로 남게 그 사이를 줄바꿈 없는 공백으로 바꾼다.
-                state.usedLine.replace("원 중", "원\u00A0중"),
-                style = MaterialTheme.typography.bodyMedium.copy(lineBreak = Balanced, fontFeatureSettings = "pnum"),
-                color = quiet,
-            )
-            BudgetBar(state.bar, state.barDescription, Modifier.padding(top = BudgetBarLabelRoom), markerColor = OverOnPanel)
+        val barSegments = state.bar.segments.mapNotNull { segment -> segment.category?.let { it.color() to segment.fraction.toFloat() } }
+        if (state.over != null) {
+            Column(Modifier.semantics(mergeDescendants = true) {}) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.ic_alert_circle), contentDescription = null, tint = colors.error)
+                    Text("쓸 수 있는 돈을 넘겼어요", style = type.titleMedium, color = colors.error)
+                }
+                Row(Modifier.padding(top = 12.dp)) {
+                    val strong = type.bodyMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "pnum")
+                    Text("쓸 수 있는 돈 ${state.spendableText}", Modifier.weight(1f), style = strong)
+                    Text(state.over.usedPercentText, style = strong, color = colors.error)
+                }
+                // 한도 선은 바 위아래로 5씩 나온다.
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 12.dp).semantics { contentDescription = state.barDescription }) {
+                    SegmentBar(barSegments, Modifier.padding(vertical = 5.dp))
+                    state.bar.budgetMarker?.let {
+                        Box(Modifier.offset(x = (maxWidth * it.toFloat() - 1.dp).coerceIn(0.dp, maxWidth - 2.dp)).size(2.dp, 18.dp).background(colors.error))
+                    }
+                }
+                Text(
+                    state.over.overText,
+                    Modifier.fillMaxWidth().padding(top = 1.dp),
+                    style = type.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = colors.error,
+                    textAlign = TextAlign.End,
+                )
+            }
         }
+
+        Column(
+            Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "수입 자세히 보기", onClick = onOpenIncome),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row {
+                Text(state.incomeLabel, Modifier.weight(1f), style = type.titleSmall)
+                Text(state.incomeText, style = type.titleSmall.copy(fontFeatureSettings = "pnum"))
+            }
+            if (state.incomeNote != null) Text(state.incomeNote, style = type.labelSmall, color = colors.onSurfaceVariant)
+            val parts = listOf(colors.onSurfaceVariant, colors.secondary, colors.primary)
+            SegmentBar(parts.zip(state.allocation))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Legend(parts[0], "저축 ${state.savingsShort}")
+                Legend(parts[1], "고정지출 ${state.fixedShort}")
+                Legend(parts[2], "쓸 수 있는 돈 ${state.spendableShort}")
+            }
+        }
+
+        Column {
+            SectionHeader("사용 현황") {
+                if (state.over == null) Text("쓸 수 있는 돈 ${state.spendableText}", style = type.bodySmall.copy(fontFeatureSettings = "pnum"), color = colors.onSurfaceVariant)
+            }
+            if (state.over == null) {
+                SegmentBar(barSegments, Modifier.padding(top = 6.dp, bottom = 10.dp).semantics { contentDescription = state.barDescription })
+            }
+            if (state.categories.isEmpty()) {
+                Text("아직 기록된 지출이 없어요", Modifier.padding(vertical = 10.dp), style = type.bodyMedium, color = colors.onSurfaceVariant)
+            }
+            state.categories.forEach { row ->
+                Row(
+                    Modifier.fillMaxWidth().clickable(onClickLabel = "지출 보기") { onOpenCategory(row.category) }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(10.dp).background(row.category.color(), CircleShape))
+                    Text(row.category.label(), Modifier.padding(start = 10.dp).weight(1f), style = type.titleSmall)
+                    Text(row.amountText, style = type.titleSmall.copy(fontFeatureSettings = "pnum"))
+                }
+            }
+        }
+
+        if (state.fixedCount > 0) {
+            Column {
+                SectionHeader("고정지출", Modifier.clickable(onClickLabel = "고정지출 관리", role = Role.Button, onClick = onOpenFixed)) {
+                    Text("전체 ${state.fixedCount}건", style = type.labelMedium, color = colors.primary)
+                }
+                state.fixedRows.forEach { row ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable(onClickLabel = "금액 수정") { onEditFixed(row.fixedId) }.padding(vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(row.name, Modifier.weight(1f, fill = false), style = type.titleSmall)
+                            Text(row.dayText, style = type.bodySmall, color = colors.onSurfaceVariant)
+                            Text(
+                                if (row.done) "완료" else "예정",
+                                style = type.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = if (row.done) colors.tertiary else colors.onSurfaceVariant,
+                            )
+                        }
+                        Text(row.amountText, Modifier.padding(start = 12.dp), style = type.titleSmall.copy(fontFeatureSettings = "pnum"))
+                    }
+                    HorizontalDivider(color = colors.outlineVariant)
+                }
+            }
+        }
+
+        if (state.recent.isNotEmpty()) {
+            Column {
+                SectionHeader("최근 내역", Modifier.clickable(onClickLabel = "지출 내역 보기", role = Role.Button, onClick = onOpenAll)) {
+                    Text("전체 보기", style = type.labelMedium, color = colors.primary)
+                }
+                state.recent.forEach { row ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable(onClickLabel = "자세히 보기") { onOpenTransaction(row.id) }.padding(vertical = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(44.dp).background(colors.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(14.dp).background(row.category.color(), CircleShape))
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(row.merchant, style = type.labelLarge)
+                            Text(row.caption, style = type.bodySmall, color = colors.onSurfaceVariant)
+                        }
+                        Text(row.amountText, style = type.labelLarge.copy(fontFeatureSettings = "pnum"))
+                    }
+                    HorizontalDivider(color = colors.outlineVariant)
+                }
+            }
+        }
+
+        // 떠 있는 + 버튼이 마지막 줄을 가리지 않게 비워 둔다. 시트를 위로 당긴 만큼은 이미 비어 있다.
+        Spacer(Modifier.height(100.dp - SheetOverlap))
     }
 }
 
-/** "704,936원", "68,000원 초과"에서 숫자만 크게 두고 나머지는 작게 쓴다. */
-internal fun amountWithSmallUnit(text: String) = buildAnnotatedString {
-    val number = text.takeWhile { it.isDigit() || it == ',' }
-    append(number)
-    withStyle(SpanStyle(fontSize = 0.5.em, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)) {
-        append(text.drop(number.length))
-    }
-}
-
+/** 구역의 제목 줄. 오른쪽에 [trailing]을 둔다. 글자를 키워 한 줄에 들어가지 않으면 [trailing]이 다음 줄로 내려간다. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: @Composable () -> Unit) {
-    Row(modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Gutter), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+    FlowRow(
+        modifier.fillMaxWidth().padding(bottom = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
         trailing()
     }
 }
 
-/** 아이콘 바탕색이 위쪽 바의 조각 색과 같다. */
 @Composable
-private fun CategoryItem(row: CategoryRow, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(horizontal = Gutter, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(36.dp).background(row.category.color(), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-            // 흰 그림은 노랑, 하늘, 주황 바탕에서 잘 안 보인다. 먹색은 열두 바탕색 모두에서 대비가 3:1 이상이다.
-            Icon(painterResource(row.category.icon()), contentDescription = null, Modifier.size(20.dp), tint = GlyphOnTile)
-        }
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(row.category.label(), style = MaterialTheme.typography.bodyLarge)
-            Text("지출의 ${row.shareText}", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
-        Text(row.amountText, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
+private fun Legend(color: Color, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(7.dp).background(color, CircleShape))
+        Text(text, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "pnum"), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-/** 이미 나간 항목은 옅게 쓰고, 나갈 항목에는 "예정" 딱지를 붙인다. */
+/** 눌러서 해결하는 알림. [body]는 없을 수 있다. */
 @Composable
-private fun FixedItem(row: FixedRow, onClick: () -> Unit) {
+private fun Notice(@DrawableRes icon: Int, title: String, body: String?, action: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    // dueText는 "25일 · 완료"처럼 날짜와 상태가 함께 온다.
-    val day = row.dueText.substringBefore(" · ")
-    val status = row.dueText.substringAfter(" · ", "")
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 60.dp).padding(horizontal = Gutter, vertical = 8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.primaryContainer).clickable(role = Role.Button, onClick = onClick).padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(row.name, style = MaterialTheme.typography.bodyLarge)
-            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (row.done) {
-                    Text("$day $status", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                } else {
-                    Text(day, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                    Text(
-                        status,
-                        Modifier.padding(start = 6.dp).background(colors.surfaceContainer, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
-            }
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = colors.primary)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (body != null) Text(body, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
-        Text(
-            row.amountText,
-            Modifier.padding(start = 12.dp),
-            style = if (row.done) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleMedium,
-            color = if (row.done) colors.onSurfaceVariant else colors.onSurface,
-        )
+        Text(action, style = MaterialTheme.typography.labelMedium, color = colors.primary)
     }
 }
 
-/** [color]가 null이면 테두리만 그린다. */
-@Composable
-private fun Chip(color: Color?) {
-    val shape = RoundedCornerShape(3.dp)
-    Box(
-        if (color != null) Modifier.size(ChipSize).background(color, shape)
-        else Modifier.size(ChipSize).border(1.5.dp, MaterialTheme.colorScheme.outline, shape),
-    )
-}
-
-@Preview(showBackground = true, heightDp = 900)
+@Preview(showBackground = true, widthDp = 360, heightDp = 1221)
 @Composable
 private fun HomeScreenPreview() {
-    SalaryLedgerTheme { HomeScreen(homeMocks[HOME_MOCK_START], {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
+    SalaryLedgerTheme {
+        HomeScreen(homeMocks[HOME_MOCK_START], homeMocks.map { it.periodLabel }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    }
 }
